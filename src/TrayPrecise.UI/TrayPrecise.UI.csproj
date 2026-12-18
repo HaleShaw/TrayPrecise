@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <StartupObject>TrayPrecise.UI.Program</StartupObject>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- The manifest declares the DPI awareness for the whole process.
+         Windows Forms only wants to configure its own windows, which this
+         application does not use, so its warning is not applicable here. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <AssemblyName>TrayPrecise.UI</AssemblyName>
+    <RootNamespace>TrayPrecise.UI</RootNamespace>
+    <Product>托盘精隐 · TrayPrecise</Product>
+    <Company>TrayPrecise</Company>
+    <Description>按进程实例精确隐藏 Windows 通知区域图标</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="TrayPrecise.Regression" />
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TrayPrecise.Core\TrayPrecise.Core.csproj" />
+    <ProjectReference Include="..\TrayPrecise.Infrastructure\TrayPrecise.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

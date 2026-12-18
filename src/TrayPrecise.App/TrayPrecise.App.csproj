@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TrayPrecise.Core\TrayPrecise.Core.csproj" />
+    <ProjectReference Include="..\TrayPrecise.Infrastructure\TrayPrecise.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

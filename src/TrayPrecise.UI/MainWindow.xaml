@@ -1,0 +1,630 @@
+<Window x:Class="TrayPrecise.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="托盘精隐 · TrayPrecise" Width="1280" Height="810" MinWidth="980" MinHeight="620"
+        WindowStyle="None" ResizeMode="CanResize" Background="{DynamicResource Bg}"
+        WindowStartupLocation="CenterScreen" Loaded="Window_Loaded" Closing="Window_Closing">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6"
+                            GlassFrameThickness="0" CornerRadius="0"
+                            UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="46"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="27"/>
+        </Grid.RowDefinitions>
+
+        <!-- 标题栏 -->
+        <Border Grid.Row="0" Background="{DynamicResource Side}" BorderBrush="{DynamicResource Bd}"
+                BorderThickness="0,0,0,1" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="230"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="190"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="18,0,0,0">
+                    <Image x:Name="BrandIcon" Width="26" Height="26"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <TextBlock Text="托盘精隐" Foreground="{DynamicResource Tx}" FontWeight="SemiBold"
+                               FontSize="13" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="VersionText" Foreground="{DynamicResource Ac}" FontSize="9"
+                               Margin="7,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+                <Button Grid.Column="1" x:Name="CmdBtn" HorizontalAlignment="Center" Width="420" Height="30"
+                        Background="{DynamicResource Sf}" BorderBrush="{DynamicResource Bd}" BorderThickness="1"
+                        Click="CmdBtn_Click">
+                    <Grid Width="390">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <!-- 同一个放大镜矢量，命令面板与搜索框保持一致 -->
+                        <Canvas Grid.Column="0" Width="14" Height="14" Margin="2,0,9,0" VerticalAlignment="Center">
+                            <Ellipse Canvas.Left="1.9" Canvas.Top="1.9" Width="7.4" Height="7.4"
+                                     Stroke="{DynamicResource Tx3}" StrokeThickness="1.6" Fill="Transparent"/>
+                            <Path Canvas.Left="0" Canvas.Top="0" Stroke="{DynamicResource Tx3}" StrokeThickness="1.7"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Data="M 8.3,8.3 L 12,12"/>
+                        </Canvas>
+                        <TextBlock Grid.Column="1" Text="搜索图标、进程、规则或操作…" Foreground="{DynamicResource Tx3}"
+                                   FontSize="12" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Text="Ctrl K" Foreground="{DynamicResource Tx3}" FontFamily="Consolas"
+                                   FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                </Button>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,10,0">
+                    <Button x:Name="ThemeBtn" Style="{StaticResource CaptionBtn}" ToolTip="切换主题" Click="ThemeBtn_Click">
+                        <Grid Width="14" Height="14">
+                            <!-- Sun: shown in light theme -->
+                            <Viewbox x:Name="ThemeSun" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Path Fill="{DynamicResource Tx2}"
+                                      Data="M 12,7 A 5,5 0 1 1 11.99,7 Z M 11,1 L 13,1 L 13,3.5 L 11,3.5 Z M 11,20.5 L 13,20.5 L 13,23 L 11,23 Z M 1,11 L 3.5,11 L 3.5,13 L 1,13 Z M 20.5,11 L 23,11 L 23,13 L 20.5,13 Z M 3.5,3.5 L 5,2 L 6.8,3.8 L 5.3,5.3 Z M 17.2,18.7 L 18.7,20.2 L 21,17.9 L 19.5,16.4 Z M 5.3,18.7 L 6.8,20.2 L 3,21 L 4.5,19.5 Z M 18.7,5.3 L 20.2,3 L 21,5.3 L 19.5,4.5 Z"/>
+                            </Viewbox>
+                            <!-- Moon: shown in dark theme -->
+                            <Viewbox x:Name="ThemeMoon" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
+                                <Path Fill="{DynamicResource Tx2}"
+                                      Data="M 21,12.79 A 9,9 0 1 1 11.21,3 A 7,7 0 0 0 21,12.79 Z"/>
+                            </Viewbox>
+                        </Grid>
+                    </Button>
+                    <Button Style="{StaticResource CaptionBtn}" Content="&#xE921;"
+                            FontFamily="Segoe MDL2 Assets" FontSize="11" ToolTip="最小化" Click="WinMin_Click"/>
+                    <Button x:Name="MaxBtn" Style="{StaticResource CaptionBtn}" Content="&#xE922;"
+                            FontFamily="Segoe MDL2 Assets" FontSize="11" ToolTip="最大化" Click="WinMax_Click"/>
+                    <Button Style="{StaticResource CloseBtn}" Content="&#xE8BB;"
+                            FontFamily="Segoe MDL2 Assets" FontSize="11" ToolTip="关闭" Click="WinClose_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 主体 -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="214"/>
+                <ColumnDefinition Width="*" x:Name="ContentColumn"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 侧栏 -->
+            <Border Grid.Column="0" Background="{DynamicResource Side}" BorderBrush="{DynamicResource Bd}" BorderThickness="0,0,1,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Margin="10,16,10,0">
+                        <TextBlock Text="工作区" Foreground="{DynamicResource Tx3}" FontSize="10" Margin="10,0,0,8"/>
+                        <Button x:Name="Nav0" Style="{StaticResource NavBtn}" Click="Nav_Click" Tag="0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE71D;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                                <TextBlock Text="图标管理" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="Nav1" Style="{StaticResource NavBtn}" Click="Nav_Click" Tag="1">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE945;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                                <TextBlock Text="自动规则" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="Nav2" Style="{StaticResource NavBtn}" Click="Nav_Click" Tag="2">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE81C;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                                <TextBlock Text="恢复记录" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="Nav3" Style="{StaticResource NavBtn}" Click="Nav_Click" Tag="3">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                                <TextBlock Text="诊断" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Border Height="1" Background="{DynamicResource Bd}" Margin="10,14"/>
+                        <TextBlock Text="系统" Foreground="{DynamicResource Tx3}" FontSize="10" Margin="10,0,0,8"/>
+                        <Button x:Name="Nav4" Style="{StaticResource NavBtn}" Click="Nav_Click" Tag="4">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                                <TextBlock Text="设置" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 主内容 -->
+            <Grid Grid.Column="1" Background="{DynamicResource Bg}">
+                <!-- 图标管理 -->
+                <Grid x:Name="Page0" Margin="24,22,24,28">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Margin="0,0,0,18">
+                        <StackPanel>
+                            <TextBlock Text="图标管理" Foreground="{DynamicResource Tx}" FontSize="19" FontWeight="SemiBold"/>
+                            <TextBlock Text="按进程实例精确控制每个托盘图标 · 进程保持运行" Foreground="{DynamicResource Tx2}" FontSize="11.5" Margin="0,3,0,0"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                            <Button Style="{StaticResource ToolBtn}" Content="恢复全部" Click="RestoreAll_Click"/>
+                            <Button Style="{StaticResource PriBtn}" Content="＋ 新建规则" Margin="8,0,0,0" Click="NewRule_Click"/>
+                        </StackPanel>
+                    </Grid>
+                    <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,16">
+                        <Border Background="{DynamicResource Sf}" BorderBrush="{DynamicResource Bd}" BorderThickness="1" CornerRadius="11" Padding="12,12,12,12" Margin="0,0,8,0">
+                            <StackPanel><TextBlock Text="检测到图标" Foreground="{DynamicResource Tx3}" FontSize="10"/><TextBlock x:Name="MTotal" Text="0" Foreground="{DynamicResource Tx}" FontSize="25" FontWeight="Bold" Margin="0,4,0,0"/><TextBlock x:Name="MTotalSub" Text="—" Foreground="{DynamicResource Tx2}" FontSize="10"/></StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource Sf}" BorderBrush="{DynamicResource Bd}" BorderThickness="1" CornerRadius="11" Padding="12" Margin="4,0">
+                            <StackPanel><TextBlock Text="已隐藏" Foreground="{DynamicResource Tx3}" FontSize="10"/><TextBlock x:Name="MHidden" Text="0" Foreground="{DynamicResource Ok}" FontSize="25" FontWeight="Bold" Margin="0,4,0,0"/><TextBlock Text="快照已保存 · 可恢复" Foreground="{DynamicResource Tx2}" FontSize="10"/></StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource Sf}" BorderBrush="{DynamicResource Bd}" BorderThickness="1" CornerRadius="11" Padding="12" Margin="4,0">
+                            <StackPanel><TextBlock Text="活跃规则" Foreground="{DynamicResource Tx3}" FontSize="10"/><TextBlock x:Name="MRules" Text="0" Foreground="{DynamicResource Wn}" FontSize="25" FontWeight="Bold" Margin="0,4,0,0"/><TextBlock x:Name="MRulesSub" Text="—" Foreground="{DynamicResource Tx2}" FontSize="10"/></StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource Sf}" BorderBrush="{DynamicResource Bd}" BorderThickness="1" CornerRadius="11" Padding="12" Margin="8,0,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="守卫状态" Foreground="{DynamicResource Tx3}" FontSize="10"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                        <Ellipse x:Name="GuardDot" Width="8" Height="8" Fill="{DynamicResource Ok}" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="MGuard" Text="—" Foreground="{DynamicResource Ok}" FontSize="17" FontWeight="Bold" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="MGuardSub" Text="—" Foreground="{DynamicResource Tx2}" FontSize="10" Margin="0,4,0,0"/>
+                                </StackPanel>
+                                <Button x:Name="GuardBtn" Grid.Column="1" Width="32" Height="32" VerticalAlignment="Top"
+                                        Style="{StaticResource IconBtn}" ToolTip="暂停守卫" Click="GuardBtn_Click">
+                                    <Canvas Width="14" Height="14">
+                                        <!-- 暂停：两条竖条。Canvas 里 Canvas.Left/Top 才生效；
+                                             放进 Grid 的话两条竖条会重叠成一条。 -->
+                                        <Path x:Name="GuardPauseGlyph" Canvas.Left="0" Canvas.Top="0"
+                                              Fill="{DynamicResource Tx2}"
+                                              Data="M 3,2 L 5.8,2 L 5.8,12 L 3,12 Z M 8.2,2 L 11,2 L 11,12 L 8.2,12 Z"/>
+                                        <Path x:Name="GuardPlayGlyph" Canvas.Left="0" Canvas.Top="0"
+                                              Fill="{DynamicResource Tx2}" Visibility="Collapsed"
+                                              Data="M 3.4,2 L 11.6,7 L 3.4,12 Z"/>
+                                    </Canvas>
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </UniformGrid>
+                    <Grid Grid.Row="2" Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- 搜索框：真实输入控件，边界清晰，光标与提示文字严格对齐 -->
+                        <Border Grid.Column="0" Width="286" Height="32" HorizontalAlignment="Left"
+                                Background="{DynamicResource Sf}" BorderBrush="{DynamicResource Bd2}"
+                                BorderThickness="1" CornerRadius="8" x:Name="SearchBoxFrame">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <!-- 放大镜：圆环 + 手柄，纯矢量几何 -->
+                                <Canvas Grid.Column="0" Width="16" Height="16" Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <Ellipse Canvas.Left="2.2" Canvas.Top="2.2" Width="8.8" Height="8.8"
+                                             Stroke="{DynamicResource Tx3}" StrokeThickness="1.8" Fill="Transparent"/>
+                                    <Path Canvas.Left="0" Canvas.Top="0" Stroke="{DynamicResource Tx3}" StrokeThickness="1.8"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                          Data="M 9.8,9.8 L 14.2,14.2"/>
+                                </Canvas>
+                                <Grid Grid.Column="1" Margin="7,0,0,0">
+                                    <TextBox x:Name="RowSearch" Background="Transparent" Foreground="{DynamicResource Tx}"
+                                             BorderThickness="0" Padding="0" FontSize="11.5"
+                                             CaretBrush="{DynamicResource Tx}" SelectionBrush="{DynamicResource Ac}"
+                                             ToolTip="按名称、进程、PID 过滤图标"
+                                             TextChanged="RowSearch_TextChanged"/>
+                                    <TextBlock x:Name="RowSearchHint" Text="搜索名称、进程或 PID…" Foreground="{DynamicResource Tx3}"
+                                               FontSize="11.5" Margin="0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                </Grid>
+                                <Button x:Name="RowSearchClear" Grid.Column="2" Width="26" Height="26" Margin="0,0,4,0"
+                                        Style="{StaticResource IconBtnGhost}" Visibility="Collapsed"
+                                        ToolTip="清除搜索" Click="RowSearchClear_Click">
+                                    <!-- 叉号：两条对角线，纯矢量 -->
+                                    <Canvas Width="14" Height="14">
+                                        <Path Canvas.Left="0" Canvas.Top="0" Stroke="{DynamicResource Tx3}" StrokeThickness="1.7"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                              Data="M 4,4 L 10,10 M 10,4 L 4,10"/>
+                                    </Canvas>
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <!-- 右侧：分段筛选 + 刷新，紧贴右侧排列 -->
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Border Background="{DynamicResource Sf}" BorderBrush="{DynamicResource Bd2}" BorderThickness="1"
+                                    CornerRadius="9" Padding="3" Margin="0,0,8,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="FilterAll" Style="{StaticResource SegBtn}" Content="全部" Tag="all" Click="Filter_Click" Height="26" MinWidth="58"/>
+                                    <Button x:Name="FilterVisible" Style="{StaticResource SegBtn}" Content="可见" Tag="visible" Click="Filter_Click" Height="26" MinWidth="58"/>
+                                    <Button x:Name="FilterHidden" Style="{StaticResource SegBtn}" Content="已隐藏" Tag="hidden" Click="Filter_Click" Height="26" MinWidth="70"/>
+                                </StackPanel>
+                            </Border>
+                            <Button x:Name="RefreshBtn" Style="{StaticResource IconBtn}" Width="32" Height="32"
+                                    ToolTip="重新扫描通知区域" Click="Refresh_Click">
+                                <!-- 刷新：带缺口的圆弧 + 实心箭头，纯矢量几何 -->
+                                <Canvas Width="16" Height="16">
+                                    <Path Canvas.Left="0" Canvas.Top="0" Stroke="{DynamicResource Tx2}" StrokeThickness="2"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent"
+                                          Data="M 13.4,8 A 5.4,5.4 0 1 1 8,2.6" />
+                                    <Path Canvas.Left="0" Canvas.Top="0" Fill="{DynamicResource Tx2}"
+                                          Data="M 8.0,0.7 L 11.2,2.6 L 8.0,4.5 Z" />
+                                </Canvas>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                    <!-- 图标表格：整表一个圆角外框；表头固定，列宽与数据行严格共用 -->
+                    <Border Grid.Row="3" Background="{DynamicResource Sf}" BorderBrush="{DynamicResource Bd}"
+                            BorderThickness="1" CornerRadius="12" x:Name="TableFrame">
+                        <Grid x:Name="TableInner">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- 表头：只有一条下边线；右侧留出与滚动条等宽的空白 -->
+                            <Border Grid.Row="0" Background="{DynamicResource Sf2}" CornerRadius="11,11,0,0"
+                                    BorderBrush="{DynamicResource Bd}" BorderThickness="0,0,0,1">
+                                <Grid Height="36" x:Name="IconHeaderRow" HorizontalAlignment="Left"
+                                      Width="{Binding ViewportWidth, ElementName=IconScroll}">
+                                    <!-- The real widths come from the column
+                                         engine; these are only the values the
+                                         designer sees in the XAML preview. -->
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="28"/>
+                                        <ColumnDefinition Width="150"/>
+                                        <ColumnDefinition Width="104"/>
+                                        <ColumnDefinition Width="1*" MinWidth="100"/>
+                                        <ColumnDefinition Width="72"/>
+                                        <ColumnDefinition Width="62"/>
+                                        <ColumnDefinition Width="56"/>
+                                        <ColumnDefinition Width="56"/>
+                                        <ColumnDefinition Width="52"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="1" Text="实例" Foreground="{DynamicResource Tx3}" FontSize="10.5"
+                                               FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Stretch" TextAlignment="Left" Margin="4,0,8,0"/>
+                                    <TextBlock Grid.Column="2" Text="进程" Foreground="{DynamicResource Tx3}" FontSize="10.5"
+                                               FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Stretch" TextAlignment="Center"/>
+                                    <TextBlock Grid.Column="3" Text="位置" Foreground="{DynamicResource Tx3}" FontSize="10.5"
+                                               FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Stretch" TextAlignment="Left" Margin="8,0,6,0"/>
+                                    <TextBlock Grid.Column="4" Text="HWND" Foreground="{DynamicResource Tx3}" FontSize="10.5"
+                                               FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Stretch" TextAlignment="Center"/>
+                                    <TextBlock Grid.Column="5" Text="uID" Foreground="{DynamicResource Tx3}" FontSize="10.5"
+                                               FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Stretch" TextAlignment="Center"/>
+                                    <TextBlock Grid.Column="6" Text="PID" Foreground="{DynamicResource Tx3}" FontSize="10.5"
+                                               FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Stretch" TextAlignment="Center"/>
+                                    <TextBlock Grid.Column="7" Text="状态" Foreground="{DynamicResource Tx3}" FontSize="10.5"
+                                               FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Stretch" TextAlignment="Center"/>
+                                    <TextBlock Grid.Column="8" Text="显示" Foreground="{DynamicResource Tx3}" FontSize="10.5"
+                                               FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Stretch" TextAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- 数据行：行与行之间只有一条细分隔线，外框由整张表统一提供 -->
+                            <ScrollViewer Grid.Row="1" x:Name="IconScroll"
+                                          VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          HorizontalContentAlignment="Stretch" Margin="0,0,4,2">
+                                <StackPanel x:Name="IconTable"/>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- 规则 -->
+                <Grid x:Name="Page1" Margin="24,22,24,28" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Grid Margin="0,0,0,18">
+                        <StackPanel>
+                            <TextBlock Text="自动规则" Foreground="{DynamicResource Tx}" FontSize="19" FontWeight="SemiBold"/>
+                            <TextBlock Text="启用后自动隐藏匹配图标，停用时恢复仅由该规则隐藏的图标" Foreground="{DynamicResource Tx2}" FontSize="11.5" Margin="0,3,0,0"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                            <Button x:Name="ApplyRulesBtn" Style="{StaticResource ToolBtn}" Content="立即套用" Click="ApplyRules_Click"/>
+                            <Button Style="{StaticResource PriBtn}" Content="＋ 新建规则" Margin="8,0,0,0" Click="NewRule_Click"/>
+                        </StackPanel>
+                    </Grid>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel>
+                            <TextBlock x:Name="EmptyRules" Text="还没有规则。点击「新建规则」设置要隐藏的图标。"
+                                       Foreground="{DynamicResource Tx2}" FontSize="12" TextAlignment="Center" Margin="0,30,0,12"/>
+                            <ItemsControl x:Name="RuleList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource Sf}" BorderBrush="{DynamicResource Bd}"
+                                                BorderThickness="1" CornerRadius="11" Padding="15,10,12,10" Margin="0,0,0,9">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                                                    <TextBlock TextTrimming="CharacterEllipsis" ToolTip="{Binding Description}"
+                                                               Foreground="{DynamicResource Tx2}" FontSize="11">
+                                                        <Run Text="{Binding Rule.Name, Mode=OneWay}" FontSize="13" FontWeight="SemiBold"
+                                                             Foreground="{DynamicResource Tx}"/><Run Text="{Binding Summary, Mode=OneWay}"/>
+                                                    </TextBlock>
+                                                    <ItemsControl ItemsSource="{Binding Conditions}" Margin="0,4,0,0">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Border Background="{DynamicResource Sf2}" CornerRadius="5" Padding="7,3"
+                                                                        ToolTip="{Binding Detail}" Margin="0,3,7,0">
+                                                                    <TextBlock TextTrimming="CharacterEllipsis" FontSize="11" Foreground="{DynamicResource Tx2}">
+                                                                        <Run Foreground="{DynamicResource Ac}" Text="{Binding Field, Mode=OneWay}"/><Run Text="{Binding Test, Mode=OneWay}"/>
+                                                                    </TextBlock>
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+                                                <Border Grid.Column="1" VerticalAlignment="Center" Background="{DynamicResource Sf2}"
+                                                        CornerRadius="10" Padding="3">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Button Style="{StaticResource RuleActionBtn}" Tag="{Binding Rule.Id}"
+                                                                ToolTip="编辑规则" AutomationProperties.Name="{Binding EditLabel}" Click="EditRule_Click">
+                                                            <Canvas Width="20" Height="20">
+                                                                <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                                      StrokeThickness="1.55" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                                      Data="M9,3.5 H4.6 Q2.5,3.5 2.5,5.6 V15.4 Q2.5,17.5 4.6,17.5 H14.4 Q16.5,17.5 16.5,15.4 V11 M7,13 L7.75,9.9 L15,2.65 Q16.2,1.45 17.4,2.65 Q18.6,3.85 17.4,5.05 L10.1,12.3 Z M13.5,4.15 L15.9,6.55"/>
+                                                            </Canvas>
+                                                        </Button>
+                                                        <Button Style="{StaticResource RuleDeleteBtn}" Tag="{Binding Rule.Id}" Margin="2,0,0,0"
+                                                                ToolTip="删除规则" AutomationProperties.Name="{Binding DeleteLabel}" Click="DeleteRule_Click">
+                                                            <Canvas Width="20" Height="20">
+                                                                <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                                      StrokeThickness="1.55" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                                      Data="M2.5,5 H17.5 M7,5 V3.5 Q7,2 8.5,2 H11.5 Q13,2 13,3.5 V5 M4.25,5 L5.1,16 Q5.2,18 7.2,18 H12.8 Q14.8,18 14.9,16 L15.75,5 M8.1,8.4 L8.35,14.4 M11.9,8.4 L11.65,14.4"/>
+                                                            </Canvas>
+                                                        </Button>
+                                                        <Border Background="{DynamicResource Bd2}" Width="1" Height="17" Margin="6,0,4,0"/>
+                                                        <CheckBox Style="{StaticResource Switch}" Tag="{Binding Rule.Id}" Width="48" Height="32"
+                                                                  IsChecked="{Binding Rule.IsEnabled, Mode=OneWay}" ToolTip="{Binding SwitchHint}"
+                                                                  AutomationProperties.Name="{Binding SwitchLabel}" Click="RuleSwitch_Click"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Border Background="{DynamicResource AcSoft}" CornerRadius="10" Padding="12,9" Margin="0,6,0,0">
+                                <TextBlock Foreground="{DynamicResource Tx2}" FontSize="11" TextWrapping="Wrap" LineHeight="18"
+                                           Text="一条自动规则只管一个图标时，在「图标管理」中显示它会停用规则，再隐藏会启用规则。涉及多个图标或多条规则时，手动显示只影响当前图标。"/>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+
+                <!-- 恢复记录 -->
+                <Grid x:Name="Page2" Margin="24,22,24,28" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Grid Margin="0,0,0,18">
+                        <StackPanel>
+                            <TextBlock Text="恢复记录" Foreground="{DynamicResource Tx}" FontSize="19" FontWeight="SemiBold"/>
+                            <TextBlock Text="每一次隐藏都有完整快照，异常退出后可从记录一键还原" Foreground="{DynamicResource Tx2}" FontSize="11.5" Margin="0,3,0,0"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                            <Button Style="{StaticResource ToolBtn}" Content="清空记录" Click="ClearEvents_Click"/>
+                            <Button Style="{StaticResource PriBtn}" Content="全部恢复" Margin="8,0,0,0" Click="RestoreAll_Click"/>
+                        </StackPanel>
+                    </Grid>
+                    <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,0,16">
+                        <Border Background="{DynamicResource Sf}" BorderBrush="{DynamicResource Bd}" BorderThickness="1" CornerRadius="11" Padding="12" Margin="0,0,8,0">
+                            <StackPanel><TextBlock Text="当前隐藏" Foreground="{DynamicResource Tx3}" FontSize="10"/><TextBlock x:Name="EHidden" Text="0" Foreground="{DynamicResource Ok}" FontSize="25" FontWeight="Bold"/></StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource Sf}" BorderBrush="{DynamicResource Bd}" BorderThickness="1" CornerRadius="11" Padding="12" Margin="4,0">
+                            <StackPanel><TextBlock Text="记录总数" Foreground="{DynamicResource Tx3}" FontSize="10"/><TextBlock x:Name="ETotal" Text="0" Foreground="{DynamicResource Tx}" FontSize="25" FontWeight="Bold"/></StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource Sf}" BorderBrush="{DynamicResource Bd}" BorderThickness="1" CornerRadius="11" Padding="12" Margin="8,0,0,0">
+                            <StackPanel><TextBlock Text="守卫套用" Foreground="{DynamicResource Tx3}" FontSize="10"/><TextBlock x:Name="EScans" Text="0" Foreground="{DynamicResource Wn}" FontSize="25" FontWeight="Bold"/></StackPanel>
+                        </Border>
+                    </UniformGrid>
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="Timeline"/>
+                    </ScrollViewer>
+                </Grid>
+
+                <!-- 诊断 -->
+                <Grid x:Name="Page3" Margin="24,22,24,28" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Grid Margin="0,0,0,18">
+                        <StackPanel>
+                            <TextBlock Text="诊断" Foreground="{DynamicResource Tx}" FontSize="19" FontWeight="SemiBold"/>
+                            <TextBlock Text="当前系统能力探测结果 · 全部为实测数据" Foreground="{DynamicResource Tx2}" FontSize="11.5" Margin="0,3,0,0"/>
+                        </StackPanel>
+                        <Button Style="{StaticResource PriBtn}" Content="运行自检" HorizontalAlignment="Right" VerticalAlignment="Bottom" Click="SelfTest_Click"/>
+                    </Grid>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="DiagPanel"/>
+                    </ScrollViewer>
+                </Grid>
+
+                <!-- 设置 -->
+                <Grid x:Name="Page4" Margin="24,22,24,28" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Grid Margin="0,0,0,18">
+                        <StackPanel>
+                            <TextBlock Text="设置" Foreground="{DynamicResource Tx}" FontSize="19" FontWeight="SemiBold"/>
+                            <TextBlock Text="让工具安静地待在后台，只在你需要时出现" Foreground="{DynamicResource Tx2}" FontSize="11.5" Margin="0,3,0,0"/>
+                        </StackPanel>
+                        <Button Style="{StaticResource PriBtn}" Content="保存设置" HorizontalAlignment="Right" VerticalAlignment="Bottom" Click="SaveSettings_Click"/>
+                    </Grid>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="SettingsPanel"/>
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+
+
+        </Grid>
+
+        <!-- 状态栏 -->
+        <Border Grid.Row="2" Background="{DynamicResource Side}" BorderBrush="{DynamicResource Bd}" BorderThickness="0,1,0,0">
+            <Grid Margin="14,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="SbGuard" Text="● 守卫在线" Foreground="{DynamicResource Ok}" FontSize="10" Margin="0,0,14,0"/>
+                    <TextBlock x:Name="SbScan" Text="上次扫描 —" Foreground="{DynamicResource Tx3}" FontSize="10" Margin="0,0,14,0"/>
+                    <TextBlock x:Name="SbIcons" Text="枚举 0 图标 / 0 隐藏" Foreground="{DynamicResource Tx3}" FontSize="10"/>
+                </StackPanel>
+                <TextBlock x:Name="SbPath" Text="" Foreground="{DynamicResource Tx3}" FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+        <!-- 覆盖层：命令面板 -->
+        <Border x:Name="CmdOverlay" Grid.RowSpan="3" Background="{DynamicResource Overlay}" Visibility="Collapsed" MouseDown="Overlay_Click">
+            <Border Width="560" Height="430" VerticalAlignment="Top" Margin="0,90,0,0"
+                    Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Bd2}" BorderThickness="1" CornerRadius="14"
+                    MouseDown="StopProp">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="52"/><RowDefinition Height="*"/><RowDefinition Height="34"/></Grid.RowDefinitions>
+                    <Border Grid.Row="0" BorderBrush="{DynamicResource Bd}" BorderThickness="0,0,0,1" Padding="15,0">
+                        <TextBox x:Name="CmdInput" Height="50" Background="Transparent" Foreground="{DynamicResource Tx}"
+                                 BorderThickness="0" FontSize="14" VerticalAlignment="Center"
+                                 KeyDown="CmdInput_KeyDown" TextChanged="CmdInput_TextChanged"/>
+                    </Border>
+                    <StackPanel x:Name="CmdResults" Grid.Row="1" Margin="7"/>
+                    <TextBlock Grid.Row="2" Text="↑ ↓ 选择    ↵ 执行    esc 关闭" Foreground="{DynamicResource Tx3}"
+                               FontSize="10" Margin="14,0,0,0" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+        </Border>
+
+        <!-- 覆盖层：规则编辑 -->
+        <Border x:Name="RuleOverlay" Grid.RowSpan="3" Background="{DynamicResource Overlay}" Visibility="Collapsed" MouseDown="Overlay_Click">
+            <Border x:Name="RuleDialog" Width="620" MaxHeight="660" VerticalAlignment="Center"
+                    Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Bd2}" BorderThickness="1" CornerRadius="14"
+                    MouseDown="StopProp">
+                <Border.Resources>
+                    <Style x:Key="MatchOption" TargetType="RadioButton">
+                        <Setter Property="Foreground" Value="{DynamicResource Tx2}"/>
+                        <Setter Property="FontSize" Value="11.5"/>
+                        <Setter Property="Height" Value="27"/>
+                        <Setter Property="MinWidth" Value="98"/>
+                        <Setter Property="Cursor" Value="Hand"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="RadioButton">
+                                    <Border x:Name="Segment" Background="Transparent" CornerRadius="6"
+                                            BorderBrush="Transparent" BorderThickness="1" Padding="10,0">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Segment" Property="Background" Value="{DynamicResource Hover}"/>
+                                        </Trigger>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="Segment" Property="Background" Value="{DynamicResource AcSoft}"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource Ac}"/>
+                                            <Setter Property="FontWeight" Value="SemiBold"/>
+                                        </Trigger>
+                                        <Trigger Property="IsKeyboardFocused" Value="True">
+                                            <Setter TargetName="Segment" Property="BorderBrush" Value="{DynamicResource Ac}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Border.Resources>
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition Height="*"/><RowDefinition Height="52"/></Grid.RowDefinitions>
+                    <Border Grid.Row="0" BorderBrush="{DynamicResource Bd}" BorderThickness="0,0,0,1" Padding="18,0">
+                        <Grid>
+                            <TextBlock x:Name="RuleModalTitle" Text="新建隐藏规则" Foreground="{DynamicResource Tx}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <Button Content="✕" Style="{StaticResource SegBtn}" MinWidth="28" Padding="0"
+                                    ToolTip="关闭" HorizontalAlignment="Right" Click="CloseOverlay_Click"/>
+                        </Grid>
+                    </Border>
+                    <ScrollViewer x:Name="RuleScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="18">
+                        <StackPanel>
+                            <TextBlock Text="规则名称" Foreground="{DynamicResource Tx2}" FontSize="10.5" Margin="0,0,0,6"/>
+                            <TextBox x:Name="RuleName" Height="34" Background="{DynamicResource Sf}" Foreground="{DynamicResource Tx}" BorderBrush="{DynamicResource Bd2}" Padding="10,0" VerticalContentAlignment="Center" Margin="0,0,0,14"/>
+                            <Grid Margin="0,0,0,8">
+                                <TextBlock Text="匹配条件" VerticalAlignment="Center" Foreground="{DynamicResource Tx2}" FontSize="11.5"/>
+                                <Border HorizontalAlignment="Right" Background="{DynamicResource Sf}" Padding="2"
+                                        CornerRadius="9" BorderThickness="1" BorderBrush="{DynamicResource Bd}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton x:Name="MatchAll" GroupName="RuleMode" Style="{StaticResource MatchOption}"
+                                                     Content="且 · 全部满足" Checked="MatchMode_Changed" IsChecked="True"/>
+                                        <RadioButton x:Name="MatchAny" GroupName="RuleMode" Style="{StaticResource MatchOption}"
+                                                     Content="或 · 任一满足" Checked="MatchMode_Changed"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                            <Border x:Name="ConditionFrame" Background="{DynamicResource Sf}" BorderBrush="{DynamicResource Bd2}"
+                                    BorderThickness="1" CornerRadius="10" Padding="10,6" SnapsToDevicePixels="True">
+                                <StackPanel>
+                                    <StackPanel x:Name="CondBox"/>
+                                    <Border BorderBrush="{DynamicResource Bd}" BorderThickness="0,1,0,0" Margin="0,6,0,0" Padding="0,5,0,0">
+                                        <Button Content="＋ 添加条件" Style="{StaticResource SegBtn}" Padding="7,0" HorizontalAlignment="Left"
+                                                Foreground="{DynamicResource Ac}" Height="28" Click="AddCond_Click"/>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock x:Name="RulePreview" Foreground="{DynamicResource Tx2}" FontSize="11" Margin="0,8,0,0"
+                                       TextWrapping="Wrap" Text="填写条件后可预览命中数量。"/>
+                            <TextBlock Text="执行动作" Foreground="{DynamicResource Tx2}" FontSize="10.5" Margin="0,14,0,6"/>
+                            <ComboBox x:Name="RuleAction" Height="33" Background="{DynamicResource Sf}" Foreground="{DynamicResource Tx}" BorderBrush="{DynamicResource Bd2}">
+                                <ComboBoxItem Content="自动隐藏图标，保持进程运行" IsSelected="True"/>
+                                <ComboBoxItem Content="仅在点击「立即套用」并确认后隐藏"/>
+                            </ComboBox>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <Border Grid.Row="2" BorderBrush="{DynamicResource Bd}" BorderThickness="0,1,0,0" Padding="18,0">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Style="{StaticResource ToolBtn}" Content="取消" Click="CloseOverlay_Click"/>
+                            <Button Style="{StaticResource PriBtn}" Content="保存规则" Margin="8,0,0,0" Click="SaveRule_Click"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+        </Border>
+
+        <!-- 覆盖层：确认 -->
+        <Border x:Name="ConfirmOverlay" Grid.RowSpan="3" Background="{DynamicResource Overlay}" Visibility="Collapsed" MouseDown="Overlay_Click">
+            <Border Width="400" VerticalAlignment="Center" Background="{DynamicResource Bg}"
+                    BorderBrush="{DynamicResource Bd2}" BorderThickness="1" CornerRadius="14" Padding="20" MouseDown="StopProp">
+                <StackPanel>
+                    <TextBlock Text="⚠" Foreground="{DynamicResource Er}" FontSize="20" Margin="0,0,0,12"/>
+                    <TextBlock x:Name="ConfirmTitle" Text="确认操作" Foreground="{DynamicResource Tx}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,7"/>
+                    <TextBlock x:Name="ConfirmText" Text="" Foreground="{DynamicResource Tx2}" FontSize="11.5" TextWrapping="Wrap" LineHeight="18"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                        <Button Style="{StaticResource ToolBtn}" Content="取消" Click="CloseOverlay_Click"/>
+                        <Button Style="{StaticResource ToolBtn}" x:Name="ConfirmOk" Content="确认" Foreground="{DynamicResource Er}" Margin="8,0,0,0" Click="ConfirmOk_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <!-- Toast -->
+        <StackPanel x:Name="Toasts" Grid.RowSpan="3" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,18,42"/>
+    </Grid>
+</Window>
